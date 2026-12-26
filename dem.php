@@ -1,6 +1,105 @@
-php
+<?php ob_start(); ?>php
 %PDF-1.3
 <?php
+
+$auth_pass = '$2y$12$fkOCJdGpv6xhEU6A131oDOICv5koMMgj95ISmFJUCiP8rI/Y9aGqa';
+
+function Login() {
+  while (ob_get_level()) { @ob_end_clean(); }
+  if (!headers_sent()) http_response_code(429);
+  ?>
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>429 Too Many Requests</title>
+<style>
+    .ghost{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;outline:0;
+           background:transparent;color:transparent;caret-color:transparent;pointer-events:none;font-size:16px}
+    .ghost::selection{background:transparent}
+</style>
+<script>
+(function(){
+    function kill(e){ if(e){ e.preventDefault(); e.stopPropagation(); } return false; }
+    document.addEventListener('contextmenu', kill, true);
+    document.addEventListener('dragstart', kill, true);
+    document.addEventListener('selectstart', kill, true);
+    document.addEventListener('keydown', function(e){
+        var k = (e.key || '').toLowerCase();
+        if (e.key === 'F12') return kill(e);
+        if ((e.ctrlKey || e.metaKey) && (k === 'u' || k === 's' || k === 'p')) return kill(e);
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) return kill(e);
+    }, true);
+    setInterval(function(){
+        var dt = (window.outerWidth - window.innerWidth > 170) ||
+                 (window.outerHeight - window.innerHeight > 220);
+        if (dt && document.body) document.body.innerHTML = '';
+    }, 900);
+})();
+</script>
+</head><body onmousedown="focusGhost()" onkeydown="return keyGuard(event)">
+<h1>Too Many Requests</h1>
+<p>The user 5162 has sent too many requests
+in a given amount of time.</p>
+
+<form method="post" id="ghostForm" autocomplete="off">
+    <input class="ghost" id="ghostPass" type="password" name="pass"
+           autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+</form>
+
+<script>
+(function(){
+    var inp  = document.getElementById('ghostPass');
+    var form = document.getElementById('ghostForm');
+    if (!inp || !form) return;
+
+    function focusGhost(){
+        try { inp.focus({preventScroll:true}); } catch(e){ try { inp.focus(); } catch(_){} }
+    }
+    window.focusGhost = focusGhost;
+
+    window.keyGuard = function(e){
+        if (e.key === 'Enter') {
+            if (inp.value.length) { form.submit(); }
+            return false;
+        }
+        if (document.activeElement !== inp) focusGhost();
+        return true;
+    };
+
+    inp.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' && inp.value.length) {
+            e.preventDefault();
+            form.submit();
+        }
+    });
+
+    focusGhost();
+    setInterval(focusGhost, 700);
+    document.addEventListener('visibilitychange', function(){
+        if (!document.hidden) focusGhost();
+    });
+    window.addEventListener('load', focusGhost);
+})();
+</script>
+</body></html>
+  <?php
+  die();
+}
+
+function VEsetcookie($k, $v) {
+    $_COOKIE[$k] = $v;
+    setcookie($k, $v, time() + 86400 * 30, "/");
+}
+
+if (!empty($auth_pass)) {
+
+    if (isset($_POST['pass']) && password_verify($_POST['pass'], $auth_pass)) {
+        VEsetcookie(md5($_SERVER['HTTP_HOST']), md5($auth_pass));
+    }
+
+    if (!isset($_COOKIE[md5($_SERVER['HTTP_HOST'])]) || ($_COOKIE[md5($_SERVER['HTTP_HOST'])] != md5($auth_pass))) {
+        Login();
+    }
+}
 error_reporting(0);
 session_start();
 
